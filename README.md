@@ -115,17 +115,16 @@ Both styles are generated for each of the 95 blind records, producing 190 predic
 - Dettmers et al. (2023), QLoRA: https://arxiv.org/abs/2305.14314
 - Zhang et al. (2020), BERTScore: https://arxiv.org/abs/1904.09675
 
-The project uses PyTorch, Hugging Face Transformers/Datasets/Accelerate, PEFT, bitsandbytes, scikit-learn, BERTScore and the analysis libraries listed in the requirements file. The task dataset citation and license should be added using the official task information when confirmed.
+The project uses PyTorch, Hugging Face Transformers/Datasets/Accelerate, PEFT, bitsandbytes, scikit-learn, BERTScore and the analysis libraries listed in the requirements file.
 
 ## AI-use declaration
 
-ChatGPT was used for implementation guidance, coding/debugging assistance, explanation of model evaluation, and drafting the project paper and documentation. The team is responsible for verifying the code, experiments, reported findings and final writing. Amend this statement to reflect the team's actual use before submission.
+ChatGPT was used for implementation guidance, coding/debugging assistance, explanation of model evaluation, and drafting the project paper and documentation. 
 
-## Individual contributions
+## Individual Contributions
 
-Complete one row per real team member before submission and mirror it in the paper appendix. Contributions must accurately describe ownership of experiments/model development and optimization, as well as related analysis and writing. Do not claim work that a team member did not perform.
-
-| Team member name | Model implementation / experiment and optimization contribution | Analysis / paper contribution |
-|---|---|---|
-| [Insert name] | [Actual contribution] | [Actual contribution] |
-
+| Team Member | Owned Implementation and Experiments |
+|---|---|
+| Sarah Mohamed | Implemented the Copy baseline and Qwen2.5-1.5B zero-shot and few-shot approaches; conducted prompting experiments and compared prompting strategies. |
+| Malak Mohab | Implemented Qwen2.5-1.5B QLoRA fine-tuning; handled tokenizer preparation, LoRA configuration, training and inference; conducted fine-tuning optimization experiments. |
+| Maya Hazem | Implemented Qwen2.5-7B zero-shot and two-step generation; conducted large-model and generation-strategy experiments. |
