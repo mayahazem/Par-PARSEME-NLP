@@ -117,9 +117,226 @@ Both styles are generated for each of the 95 blind records, producing 190 predic
 
 The project uses PyTorch, Hugging Face Transformers/Datasets/Accelerate, PEFT, bitsandbytes, scikit-learn, BERTScore and the analysis libraries listed in the requirements file.
 
+#### Reproducibility Instructions
+
+### 1. Overview
+
+All experiments are implemented in `Final_NLP_Project.ipynb`. The notebook contains the complete experimental pipeline, including data preprocessing, dataset splitting, baseline implementation, model inference, QLoRA fine-tuning, evaluation, error analysis, model selection, and blind prediction generation.
+
+The experiments compare six approaches under the same dataset partitions and evaluation procedure.
+
+### 2. Hardware and Software Requirements
+
+The original experiments were conducted using Google Colab with the following environment:
+
+- GPU: NVIDIA Tesla T4 (approximately 15 GB VRAM)
+- Python: 3.13.18
+- PyTorch: 2.14.1+cu130
+- CUDA: 13.0
+- Transformers: 5.24.1
+- PEFT: 0.22.0
+- BERTScore: 0.3.13
+
+A CUDA-compatible GPU is required to reproduce the complete experimental pipeline, particularly QLoRA training and quantized 7B model inference.
+
+Internet access is required to download pretrained model weights and evaluation models from Hugging Face.
+
+The required Python dependencies are specified in `requirements.txt`.
+
+### 3. Repository Setup
+
+Clone or download the submitted repository and ensure that the following files are available:
+
+- `Final_NLP_Project.ipynb`
+- `requirements.txt`
+- `train.json`
+- `train.blind.json`
+- `README.md`
+
+The dataset files must correspond to the original French Par-PARSEME dataset used in the experiments.
+
+### 4. Environment Setup
+
+1. Open `Final_NLP_Project.ipynb` in Google Colab.
+2. Select Runtime → Change runtime type.
+3. Select a T4 GPU or an equivalent CUDA-compatible GPU.
+4. Place the required JSON files and `requirements.txt` in `/content/`.
+5. Install the required dependencies:
+
+   ```python
+   %pip install -r /content/requirements.txt
+   ```
+
+6. Verify GPU availability:
+
+   ```python
+   import torch
+
+   assert torch.cuda.is_available(), "CUDA GPU is required"
+
+   print(torch.__version__)
+   print(torch.cuda.get_device_name(0))
+   ```
+
+7. Restart the runtime if required following dependency installation.
+
+### 5. Random Seeds and Dataset Splitting
+
+A fixed random seed of 42 is used for dataset splitting, few-shot example selection, and QLoRA training.
+
+The dataset is split at the original sentence level before expanding the sentences into minimal and creative paraphrasing pairs. This prevents different paraphrasing styles of the same sentence from appearing in different partitions.
+
+The expected dataset sizes are:
+
+| Partition | Original sentences | Paraphrasing pairs |
+|---|---:|---:|
+| Training | 65 | 123 |
+| Validation | 15 | 29 |
+| Test | 15 | 28 |
+| Total | 95 | 180 |
+
+There should be no source-sentence overlap between the training, validation, and test partitions.
+
+### 6. Pretrained Models
+
+The following publicly available pretrained checkpoints are used:
+
+- `Qwen/Qwen2.5-1.5B-Instruct`
+- `Qwen/Qwen2.5-7B-Instruct`
+
+The notebook contains the corresponding model-loading, tokenization, prompting, quantization, and generation configurations.
+
+The original experiments did not pin Hugging Face checkpoint revisions to specific commit hashes. Consequently, future checkpoint or tokenizer updates may introduce differences.
+
+### 7. Experimental Execution Order
+
+Execute the notebook sections in the following order:
+
+1. Environment setup and dependency installation.
+2. Dataset loading and preprocessing.
+3. Sentence-level dataset splitting.
+4. Evaluation metric definitions.
+5. Copy baseline.
+6. Qwen2.5-1.5B zero-shot prompting.
+7. Qwen2.5-1.5B few-shot prompting.
+8. Qwen2.5-1.5B QLoRA fine-tuning.
+9. Qwen2.5-7B zero-shot prompting.
+10. Qwen2.5-7B two-step generation.
+11. Quantitative and qualitative error analysis.
+12. Final model comparison and selection.
+13. Selected-model reloading, if required.
+14. Blind prediction generation and evaluation.
+
+All required variables must be initialized before executing dependent cells. Models should be released from GPU memory when they are no longer needed.
+
+The final comparison and blind prediction sections must use artifacts generated during the current reproduction run rather than stale artifacts from previous experiments.
+
+### 8. QLoRA Training Configuration
+
+The QLoRA experiment uses the following configuration:
+
+| Parameter | Value |
+|---|---|
+| Base model | Qwen2.5-1.5B-Instruct |
+| Quantization | 4-bit NF4 |
+| Double quantization | Enabled |
+| Computation precision | FP16 |
+| LoRA rank | 8 |
+| LoRA alpha | 16 |
+| LoRA dropout | 0.05 |
+| Learning rate | 5e-5 |
+| Batch size | 2 |
+| Gradient accumulation | 4 |
+| Maximum epochs | 10 |
+| Early stopping patience | 2 |
+| Optimizer | AdamW |
+| Learning rate scheduler | Cosine |
+| Warmup steps | 8 |
+| Random seed | 42 |
+
+Only assistant-response tokens contribute to the training loss. The best checkpoint is selected according to validation loss.
+
+The original training run stopped after six epochs, with the best checkpoint recorded at epoch four.
+
+### 9. Evaluation Procedure
+
+All approaches are evaluated using the same validation and internal test sets.
+
+The evaluation metrics include:
+
+- Approximate MWE-gated BERTScore
+- Idiom removal rate
+- Copy rate
+- Lexical richness
+- Shannon evenness
+- Shannon entropy
+
+The approximate MWE-gated BERTScore is the primary metric used for model comparison and selection.
+
+The lexical removal heuristic is a local approximation and should not be interpreted as a verified implementation of the official competition scorer.
+
+### 10. Expected Experimental Results
+
+The following table reports the original approximate MWE-gated BERTScore results on a 0–100 scale:
+
+| Model | Validation | Test |
+|---|---:|---:|
+| Copy Baseline | 0.00 | 0.00 |
+| Qwen 1.5B Zero-shot | 72.62 | 60.11 |
+| Qwen 1.5B Few-shot | 68.54 | 35.90 |
+| Qwen 1.5B QLoRA | 42.35 | 26.48 |
+| Qwen 7B Zero-shot | 49.39 | 43.86 |
+| Qwen 7B Two-step | 61.89 | 58.94 |
+
+Qwen2.5-1.5B zero-shot is selected as the final model based exclusively on validation performance.
+
+The reported values represent the original experimental run. Minor numerical or generation differences may occur due to hardware, software versions, quantization operations, and nondeterministic GPU computation.
+
+### 11. Error Analysis
+
+Quantitative error analysis is performed automatically using the idiom removal heuristic.
+
+Qualitative error analysis uses the following categories:
+
+- Idiom retention
+- Incorrect meaning
+- Literal interpretation
+- Information loss
+- Hallucination
+- Grammatical error
+- Style mismatch
+
+The additional qualitative categories are manually assigned to reviewed idiom retention failures. These annotations are specific to the original predictions and should be reassessed if reproduced predictions differ.
+
+Validation and test error analyses are reported separately.
+
+### 12. Blind Prediction Generation
+
+The final model is selected using validation performance only.
+
+Before generating blind predictions, the selected model and its tokenizer must be loaded into memory.
+
+Both minimal and creative paraphrases are generated for each blind input while preserving its source identifier.
+
+Expected output:
+
+- Blind source sentences: 95
+- Generated paraphrases: 190
+- Predictions with matching labeled references: 180
+
+The blind training dataset overlaps with the labeled dataset. Therefore, this evaluation is a rehearsal and does not represent independent official test performance.
+
+### 13. Reproducibility Limitations
+
+Although fixed seeds and documented configurations improve reproducibility, exact numerical equality across different hardware and software environments cannot be guaranteed.
+
+GPU availability, dependency compatibility, pretrained checkpoint revisions, and quantization operations may influence the reproduced results.
+
+The original experimental results are provided as reference values against which independently reproduced results can be compared.
+
 ## AI-use declaration
 
-ChatGPT was used for implementation guidance, coding/debugging assistance, explanation of model evaluation, and drafting the project paper and documentation. 
+ChatGPT, Claude were used for implementation guidance, coding/debugging assistance, explanation of model evaluation, and drafting the project paper and documentation. 
 
 ## Individual Contributions
 
