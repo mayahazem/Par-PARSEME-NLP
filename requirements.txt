@@ -1,0 +1,21 @@
+# Original Final_NLP_Project.ipynb dependencies.
+# Recorded environment: Python 3.13.18, torch 2.14.1+cu130, CUDA 13.0.
+# Install/use CUDA-enabled PyTorch compatible with your GPU first.
+# Known versions are from the notebook's recorded environment.
+torch==2.14.1
+transformers==5.24.1
+datasets==5.0.1
+accelerate==1.16.0
+peft==0.22.0
+sentencepiece==0.2.3
+safetensors==0.8.0
+bert-score==0.3.13
+pandas==2.2.3
+numpy==2.4.6
+
+# Libraries used by the original notebook; exact original versions not recorded.
+bitsandbytes
+scikit-learn
+tqdm
+matplotlib
+seaborn
